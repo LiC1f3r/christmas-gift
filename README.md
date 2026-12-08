@@ -2,11 +2,11 @@
 
 一个可以多人一起玩的圣诞互动小站：先看看今晚的公共圣诞树，再决定要不要领一只小动物。
 
-**在线访问：** <https://carl-li101008.github.io/christmas-gift/>
+**在线访问：** <https://lic1f3r.github.io/christmas-gift/>
 
-**管理台：** <https://carl-li101008.github.io/christmas-gift/admin.html>（口令由搭建者保管）
+**管理台：** <https://lic1f3r.github.io/christmas-gift/admin.html>（口令由搭建者保管）
 
-GitHub 仓库：<https://github.com/Carl-Li101008/christmas-gift>
+GitHub 仓库：<https://github.com/LiC1f3r/christmas-gift>
 
 ## 运行
 
