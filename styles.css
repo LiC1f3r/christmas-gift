@@ -8285,3 +8285,179 @@ body.perf-lite #onboarding .onboard-santa {
 }
 
 
+/* Bilibili link + watch-together room */
+.movie-bili-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed #e3c9a8;
+  color: #a17b59;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.movie-bili-row span {
+  font-weight: 800;
+}
+
+.movie-bili-row a {
+  color: #b3453e;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.movie-bili-row small {
+  color: #ac8b6b;
+  font-size: 7px;
+}
+
+.watch-modal {
+  max-width: 540px;
+}
+
+.watch-lead {
+  margin-top: 8px;
+}
+
+.watch-time-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.watch-time-options button {
+  padding: 6px 11px;
+  border: 1px solid #ddc29d;
+  border-radius: 999px;
+  background: #fff8ea;
+  color: #865b3c;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.watch-time-options button:hover {
+  border-color: #b8794c;
+  color: #a1453d;
+}
+
+.watch-countdown {
+  margin-top: 15px;
+  color: #c63c43;
+  font-family: var(--display);
+  font-size: clamp(42px, 8vw, 58px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+}
+
+.watch-status {
+  margin-top: 6px;
+  color: #987454;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.watch-link-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.watch-link-row input {
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #dfc39d;
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #805c3f;
+  font-size: 8px;
+  outline: none;
+}
+
+.watch-link-row .btn {
+  min-height: 38px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  font-size: 8px;
+}
+
+.watch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.watch-actions .btn {
+  font-size: 8px;
+}
+
+.watch-note {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #e3c9a8;
+  color: #9a7759;
+  font-size: 8px;
+  line-height: 1.7;
+}
+
+@media (max-width: 520px) {
+  .movie-bili-row {
+    margin-top: 7px;
+  }
+
+  .watch-link-row {
+    grid-template-columns: 1fr;
+  }
+
+  .watch-link-row .btn {
+    width: 100%;
+  }
+}
+
+.watch-modal h3 {
+  font-size: clamp(22px, 2.4vw, 26px);
+  line-height: 1.2;
+}
+
+.watch-actions .btn {
+  min-height: 34px;
+  padding: 7px 11px;
+  border-color: #d9bd96;
+  background: #fffaf0;
+  color: #745135;
+  text-decoration: none;
+}
+
+.watch-actions .btn:hover {
+  border-color: #bd8453;
+  color: #a23e38;
+  background: #fff3dd;
+}
+
+@media (max-width: 520px) {
+  .watch-modal h3 {
+    font-size: 22px;
+  }
+}
+.watch-actions .watch-bili-btn {
+  border-color: #2f7a5d;
+  background: #2f7a5d;
+  color: #fff5dd;
+}
+
+.watch-actions .watch-bili-btn:hover {
+  border-color: #236249;
+  background: #236249;
+  color: #fffaf0;
+}
