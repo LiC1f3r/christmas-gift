@@ -181,8 +181,31 @@ const MOVIES = [
   { id: 'last', zh: '去年圣诞', en: 'Last Christmas', year: 2019, tags: ['浪漫', '喜剧'], icon: '🌟', hue: 25, note: '伦敦圣诞、乔治·迈克尔，和一个转折。' }
 ];
 
+const MOVIE_BILI = {
+  wonderful: { url: 'https://www.bilibili.com/bangumi/play/ep304716', label: 'B站正片' },
+  carol: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('圣诞颂歌 1951 电影'), label: 'B站搜索' },
+  miracle: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('34街的奇迹 1947 电影'), label: 'B站搜索' },
+  white: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('白色圣诞 1954 电影'), label: 'B站搜索' },
+  home: { url: 'https://www.bilibili.com/bangumi/play/ep804826', label: 'B站正片' },
+  elf: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('圣诞精灵 2003 电影'), label: 'B站搜索' },
+  polar: { url: 'https://www.bilibili.com/bangumi/media/md28338363', label: 'B站页面' },
+  nightmare: { url: 'https://www.bilibili.com/bangumi/play/ss46292', label: 'B站正片' },
+  klaus: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('克劳斯 圣诞节的秘密 电影'), label: 'B站搜索' },
+  love: { url: 'https://www.bilibili.com/bangumi/play/ss26233', label: 'B站正片' },
+  santa: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('圣诞老人 1994 电影'), label: 'B站搜索' },
+  last: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('去年圣诞 2019 电影'), label: 'B站搜索' }
+};
+MOVIES.forEach((movie) => {
+  const bili = MOVIE_BILI[movie.id];
+  movie.bili = bili ? bili.url : `https://search.bilibili.com/all?keyword=${encodeURIComponent(`${movie.zh} ${movie.en}`)}`;
+  movie.biliLabel = bili ? bili.label : 'B站搜索';
+});
+
 let movieFilter = 'all';
 let lastMovieId = null;
+let watchMovie = null;
+let watchStartAt = 0;
+let watchTimer = 0;
 
 const DEMO_HOST = {
   name: '小鹿',
@@ -964,6 +987,7 @@ function showToast(message, iconGlyph = '✦') {
 function openModal(html) {
   const root = $('#modalRoot');
   if (!root) return;
+  stopWatchTimer();
   root.innerHTML = html;
   root.hidden = false;
   document.body.classList.add('is-locked');
@@ -976,6 +1000,7 @@ function openModal(html) {
 function closeModal() {
   const root = $('#modalRoot');
   if (!root || root.hidden) return;
+  stopWatchTimer();
   root.hidden = true;
   root.innerHTML = '';
   if ($('#onboarding').hidden) document.body.classList.remove('is-locked');
@@ -2487,7 +2512,9 @@ function drawMovie() {
         <p class="movie-en">${esc(movie.en)} · ${movie.year}</p>
         <div class="movie-tags">${movie.tags.map((tag) => `<span>${esc(tag)}</span>`).join('')}</div>
         <p class="movie-note">${esc(movie.note)}</p>
+        <p class="movie-bili-row"><span>B站：</span><a href="${esc(movie.bili)}" target="_blank" rel="noopener noreferrer">${esc(movie.biliLabel)} ↗</a>${movie.biliLabel === 'B站搜索' ? '<small>搜索页里挑一个能播放的版本</small>' : ''}</p>
         <div class="movie-actions">
+          <button class="btn btn-primary btn-small" type="button" id="watchTogether">${icon('people')}一起看这部</button>
           <button class="btn btn-ghost btn-small" type="button" id="drawMovieAgain">${icon('refresh')}再抽一部</button>
           <button class="mini-copy" type="button" id="copyMovie">${icon('copy')}复制片名</button>
         </div>
@@ -2505,6 +2532,111 @@ function copyMovieTitle() {
   copyText(`${movie.zh}（${movie.en}, ${movie.year}）`).then((success) => {
     showToast(success ? '片名已经复制，今晚就看这部' : '复制失败了，请允许剪贴板权限', success ? '🎬' : '❄️');
   });
+}
+
+function formatWatchClock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function buildWatchLink(movie, startAt) {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('watch', movie.id);
+  url.searchParams.set('start', String(startAt));
+  return url.toString();
+}
+
+function stopWatchTimer() {
+  if (watchTimer) {
+    window.clearInterval(watchTimer);
+    watchTimer = 0;
+  }
+}
+
+function renderWatchCountdown() {
+  const countdown = $('#watchCountdown');
+  const status = $('#watchStatus');
+  if (!countdown) {
+    stopWatchTimer();
+    return;
+  }
+  const left = watchStartAt - Date.now();
+  countdown.textContent = formatWatchClock(left);
+  if (status) {
+    status.textContent = left > 0
+      ? `还有 ${formatWatchClock(left)}，大家准备好一起按播放`
+      : '可以开始啦，打开 B 站吧';
+  }
+}
+
+function startWatchTimer() {
+  stopWatchTimer();
+  renderWatchCountdown();
+  watchTimer = window.setInterval(renderWatchCountdown, 1000);
+}
+
+function copyWatchLink() {
+  const input = $('#watchLink');
+  if (!input) return;
+  copyText(input.value).then((success) => {
+    showToast(success ? '一起看链接已复制，发给朋友吧' : '复制失败了，请允许剪贴板权限', success ? '🔗' : '❄️');
+  });
+}
+
+function openWatchModal(movie, startAt, fromLink = false) {
+  watchMovie = movie;
+  watchStartAt = Number.isFinite(Number(startAt)) ? Number(startAt) : Date.now() + 5 * 60000;
+  const link = buildWatchLink(movie, watchStartAt);
+  const searchNote = movie.biliLabel === 'B站搜索'
+    ? '这次打开的是 B 站搜索页，进去后选一个能播放的版本，再和朋友一起开始。'
+    : '到点后一起打开 B 站，倒数 3、2、1 一起按播放。B 站播放器不能被网页远程控制，所以这里做的是同步开场，不是同步播放进度。';
+  stopWatchTimer();
+  openModal(`
+    <div class="modal-card watch-modal" role="dialog" aria-modal="true" aria-labelledby="watchTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭">${icon('close')}</button>
+      <span class="kicker">WATCH TOGETHER</span>
+      <h3 id="watchTitle">一起看《${esc(movie.zh)}》</h3>
+      <p class="watch-lead">${fromLink ? '朋友把开始时间发给了你。准备好热饮，到点一起打开 B 站。' : '把邀请链接发给朋友，大家打开同一个页面，倒计时结束一起按播放。'}</p>
+      <div class="watch-time-options" role="group" aria-label="选择开始时间">
+        <button type="button" data-watch-minutes="3">3 分钟后</button>
+        <button type="button" data-watch-minutes="5">5 分钟后</button>
+        <button type="button" data-watch-minutes="10">10 分钟后</button>
+      </div>
+      <div class="watch-countdown" id="watchCountdown">--:--</div>
+      <p class="watch-status" id="watchStatus">正在计算开始时间…</p>
+      <div class="watch-link-row">
+        <input id="watchLink" readonly value="${esc(link)}" aria-label="一起看邀请链接" />
+        <button class="btn btn-primary btn-small" type="button" id="copyWatchLink">${icon('copy')}复制邀请链接</button>
+      </div>
+      <div class="watch-actions">
+        <a class="btn btn-ghost btn-small watch-bili-btn" href="${esc(movie.bili)}" target="_blank" rel="noopener noreferrer">${movie.biliLabel}：打开 B 站 ↗</a>
+      </div>
+      <p class="watch-note">${searchNote}</p>
+    </div>
+  `);
+  $('#copyWatchLink')?.addEventListener('click', copyWatchLink);
+  $$('#modalRoot [data-watch-minutes]').forEach((button) => {
+    button.addEventListener('click', () => {
+      openWatchModal(watchMovie, Date.now() + Number(button.dataset.watchMinutes) * 60000, false);
+    });
+  });
+  startWatchTimer();
+  if (fromLink) {
+    history.replaceState(null, '', `${location.pathname}${location.hash}`);
+  }
+}
+
+function openIncomingWatchRoom() {
+  const params = new URLSearchParams(location.search);
+  const movieId = params.get('watch');
+  if (!movieId) return;
+  const movie = MOVIES.find((item) => item.id === movieId);
+  if (!movie) return;
+  const start = Number(params.get('start'));
+  const startAt = Number.isFinite(start) && start > 0 ? start : Date.now() + 5 * 60000;
+  window.setTimeout(() => openWatchModal(movie, startAt, true), 500);
 }
 
 /* ------------------------------------------------------------
@@ -3160,6 +3292,7 @@ function finishAppBoot() {
   if (state.hostAnswers) {
     renderQuizLanding();
   }
+  openIncomingWatchRoom();
 }
 
 /* ------------------------------------------------------------
@@ -3337,6 +3470,12 @@ function bindEvents() {
   $('#movieResult').addEventListener('click', (event) => {
     if (event.target.closest('#drawMovieAgain')) {
       drawMovie();
+      return;
+    }
+    if (event.target.closest('#watchTogether')) {
+      const result = $('#movieResult');
+      const movie = MOVIES.find((item) => item.id === result?.dataset.movieId);
+      if (movie) openWatchModal(movie, Date.now() + 5 * 60000, false);
       return;
     }
     if (event.target.closest('#copyMovie')) {
