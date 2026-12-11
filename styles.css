@@ -8461,3 +8461,186 @@ body.perf-lite #onboarding .onboard-santa {
   background: #236249;
   color: #fffaf0;
 }
+/* ============================================================
+   SYNCHRONISED SCREENING ROOM (WebRTC screen share)
+   ============================================================ */
+
+.screen-room-modal {
+  width: min(100%, 760px);
+  max-width: 760px;
+}
+
+.screen-room-modal h3 {
+  margin-top: 5px;
+  font-size: clamp(23px, 2.8vw, 32px);
+  line-height: 1.18;
+}
+
+.screen-room-lead {
+  margin-top: 8px;
+  color: #7d5d43;
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.screen-room-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  padding: 10px 12px;
+  border: 1px dashed #ddc29d;
+  border-radius: 13px;
+  background: #fff7e9;
+}
+
+.screen-room-meta small {
+  display: block;
+  color: #a17d5a;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.screen-room-meta strong {
+  display: block;
+  margin-top: 2px;
+  color: #4c3324;
+  font-family: var(--display);
+  font-size: 19px;
+  letter-spacing: 0.16em;
+}
+
+.screen-room-meta .btn {
+  min-height: 34px;
+  padding: 7px 11px;
+  white-space: nowrap;
+  font-size: 8px;
+}
+
+.screen-room-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #070d1a;
+  aspect-ratio: 16 / 9;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 211, 0.16);
+}
+
+.screen-room-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #070d1a;
+}
+
+.screen-room-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 18px;
+  background:
+    radial-gradient(70% 80% at 50% 0%, rgba(255, 211, 77, 0.12), transparent 65%),
+    #0a1427;
+  color: #e6d7bd;
+  text-align: center;
+}
+
+.screen-room-placeholder span {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.screen-room-placeholder strong {
+  color: #fff1d2;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.screen-room-placeholder small {
+  max-width: 340px;
+  color: #99abc4;
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+.screen-room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.screen-room-actions .btn {
+  min-height: 34px;
+  padding: 7px 11px;
+  font-size: 8px;
+  text-decoration: none;
+}
+
+.screen-room-actions .btn-ghost {
+  border-color: #d9bd96;
+  background: #fffaf0;
+  color: #6d4b35;
+}
+
+.screen-room-actions .btn-primary {
+  color: #fff8ea;
+}
+
+.screen-room-status {
+  min-height: 16px;
+  margin-top: 9px;
+  color: #a14a3f;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.screen-room-note {
+  margin-top: 5px;
+  padding-top: 9px;
+  border-top: 1px dashed #e3c9a8;
+  color: #9a7759;
+  font-size: 8px;
+  line-height: 1.7;
+}
+
+@media (max-width: 620px) {
+  .screen-room-modal {
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+  }
+
+  .screen-room-modal h3 {
+    font-size: 21px;
+  }
+
+  .screen-room-meta {
+    align-items: flex-start;
+  }
+
+  .screen-room-meta .btn {
+    padding: 6px 8px;
+  }
+
+  .screen-room-placeholder strong {
+    font-size: 13px;
+  }
+
+  .screen-room-placeholder small {
+    font-size: 7px;
+  }
+}
+
