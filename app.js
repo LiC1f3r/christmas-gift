@@ -203,9 +203,14 @@ MOVIES.forEach((movie) => {
 
 let movieFilter = 'all';
 let lastMovieId = null;
-let watchMovie = null;
-let watchStartAt = 0;
-let watchTimer = 0;
+let watchRoom = null;
+
+const WATCH_BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
+const WATCH_ICE_SERVERS = [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun.miwifi.com:3478'] },
+  { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
+];
 
 const DEMO_HOST = {
   name: '小鹿',
@@ -987,7 +992,7 @@ function showToast(message, iconGlyph = '✦') {
 function openModal(html) {
   const root = $('#modalRoot');
   if (!root) return;
-  stopWatchTimer();
+  closeWatchRoom();
   root.innerHTML = html;
   root.hidden = false;
   document.body.classList.add('is-locked');
@@ -1000,7 +1005,7 @@ function openModal(html) {
 function closeModal() {
   const root = $('#modalRoot');
   if (!root || root.hidden) return;
-  stopWatchTimer();
+  closeWatchRoom();
   root.hidden = true;
   root.innerHTML = '';
   if ($('#onboarding').hidden) document.body.classList.remove('is-locked');
@@ -2534,109 +2539,373 @@ function copyMovieTitle() {
   });
 }
 
-function formatWatchClock(ms) {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const minutes = Math.floor(total / 60);
-  const seconds = total % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+function randomWatchCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  bytes.forEach((byte) => { code += alphabet[byte % alphabet.length]; });
+  return code;
 }
 
-function buildWatchLink(movie, startAt) {
+function buildWatchRoomLink(code, movie) {
   const url = new URL(location.pathname, location.origin);
-  url.searchParams.set('watch', movie.id);
-  url.searchParams.set('start', String(startAt));
+  url.searchParams.set('watchroom', code);
+  url.searchParams.set('movie', movie.id);
   return url.toString();
 }
 
-function stopWatchTimer() {
-  if (watchTimer) {
-    window.clearInterval(watchTimer);
-    watchTimer = 0;
-  }
+function setScreenRoomStatus(text) {
+  const status = $('#screenRoomStatus');
+  if (status) status.textContent = text;
 }
 
-function renderWatchCountdown() {
-  const countdown = $('#watchCountdown');
-  const status = $('#watchStatus');
-  if (!countdown) {
-    stopWatchTimer();
-    return;
-  }
-  const left = watchStartAt - Date.now();
-  countdown.textContent = formatWatchClock(left);
-  if (status) {
-    status.textContent = left > 0
-      ? `还有 ${formatWatchClock(left)}，大家准备好一起按播放`
-      : '可以开始啦，打开 B 站吧';
-  }
-}
-
-function startWatchTimer() {
-  stopWatchTimer();
-  renderWatchCountdown();
-  watchTimer = window.setInterval(renderWatchCountdown, 1000);
-}
-
-function copyWatchLink() {
-  const input = $('#watchLink');
-  if (!input) return;
-  copyText(input.value).then((success) => {
-    showToast(success ? '一起看链接已复制，发给朋友吧' : '复制失败了，请允许剪贴板权限', success ? '🔗' : '❄️');
+function copyWatchRoomLink() {
+  if (!watchRoom) return;
+  copyText(watchRoom.link).then((success) => {
+    showToast(success ? '放映室链接已复制，发给朋友吧' : '复制失败了，请允许剪贴板权限', success ? '🔗' : '❄️');
   });
 }
 
-function openWatchModal(movie, startAt, fromLink = false) {
-  watchMovie = movie;
-  watchStartAt = Number.isFinite(Number(startAt)) ? Number(startAt) : Date.now() + 5 * 60000;
-  const link = buildWatchLink(movie, watchStartAt);
-  const searchNote = movie.biliLabel === 'B站搜索'
-    ? '这次打开的是 B 站搜索页，进去后选一个能播放的版本，再和朋友一起开始。'
-    : '到点后一起打开 B 站，倒数 3、2、1 一起按播放。B 站播放器不能被网页远程控制，所以这里做的是同步开场，不是同步播放进度。';
-  stopWatchTimer();
+function openWatchCreate(movie) {
+  openWatchRoom(movie, randomWatchCode(), 'host');
+}
+
+function openWatchRoom(movie, code, role) {
+  const link = buildWatchRoomLink(code, movie);
   openModal(`
-    <div class="modal-card watch-modal" role="dialog" aria-modal="true" aria-labelledby="watchTitle">
+    <div class="modal-card screen-room-modal" role="dialog" aria-modal="true" aria-labelledby="screenRoomTitle">
       <button class="modal-close" type="button" data-modal-close aria-label="关闭">${icon('close')}</button>
-      <span class="kicker">WATCH TOGETHER</span>
-      <h3 id="watchTitle">一起看《${esc(movie.zh)}》</h3>
-      <p class="watch-lead">${fromLink ? '朋友把开始时间发给了你。准备好热饮，到点一起打开 B 站。' : '把邀请链接发给朋友，大家打开同一个页面，倒计时结束一起按播放。'}</p>
-      <div class="watch-time-options" role="group" aria-label="选择开始时间">
-        <button type="button" data-watch-minutes="3">3 分钟后</button>
-        <button type="button" data-watch-minutes="5">5 分钟后</button>
-        <button type="button" data-watch-minutes="10">10 分钟后</button>
+      <span class="kicker">SYNC SCREENING ROOM</span>
+      <h3 id="screenRoomTitle">同步放映室 ·《${esc(movie.zh)}》</h3>
+      <p class="screen-room-lead">${role === 'host' ? '先在 B 站打开电影，再回到这里共享那个标签页。其他人看到的是你的屏幕，播放进度完全同步。建议用电脑 Chrome / Edge。' : '房主共享屏幕后，你会在下面看到同一部电影，进度由房主控制。'}</p>
+      <div class="screen-room-meta">
+        <div><small>房间号</small><strong>${esc(code)}</strong></div>
+        <button class="btn btn-primary btn-small" type="button" id="copyRoomLink">${icon('copy')}复制邀请链接</button>
       </div>
-      <div class="watch-countdown" id="watchCountdown">--:--</div>
-      <p class="watch-status" id="watchStatus">正在计算开始时间…</p>
-      <div class="watch-link-row">
-        <input id="watchLink" readonly value="${esc(link)}" aria-label="一起看邀请链接" />
-        <button class="btn btn-primary btn-small" type="button" id="copyWatchLink">${icon('copy')}复制邀请链接</button>
+      <div class="screen-room-stage">
+        <video id="screenRoomVideo" ${role === 'host' ? 'muted' : 'controls'} autoplay playsinline></video>
+        <div class="screen-room-placeholder" id="screenRoomPlaceholder">
+          <span>${role === 'host' ? '🖥️' : '🍿'}</span>
+          <strong>${role === 'host' ? '准备共享 B 站播放页' : '等待房主共享屏幕'}</strong>
+          <small>${role === 'host' ? '点下面的按钮，选择 B 站标签页' : '房主开始共享后，这里会自动出现画面'}</small>
+        </div>
       </div>
-      <div class="watch-actions">
-        <a class="btn btn-ghost btn-small watch-bili-btn" href="${esc(movie.bili)}" target="_blank" rel="noopener noreferrer">${movie.biliLabel}：打开 B 站 ↗</a>
+      <div class="screen-room-actions">
+        <a class="btn btn-ghost btn-small" href="${esc(movie.bili)}" target="_blank" rel="noopener noreferrer">打开 B 站原片 ↗</a>
+        ${role === 'host'
+          ? '<button class="btn btn-primary btn-small" type="button" id="shareScreen">共享 B 站标签页</button><button class="btn btn-ghost btn-small" type="button" id="stopShare" hidden>停止共享</button>'
+          : '<button class="btn btn-primary btn-small" type="button" id="fullscreenWatch">全屏观看</button>'}
       </div>
-      <p class="watch-note">${searchNote}</p>
+      <p class="screen-room-status" id="screenRoomStatus">${role === 'host' ? '先打开 B 站原片，再共享播放页' : '正在连接放映室…'}</p>
+      <p class="screen-room-note">${role === 'host' ? '共享时请选择「B 站标签页」，并勾选「分享标签页音频」；只共享屏幕不共享音频的话，其他人听不到声音。房主需要保持这个页面和共享开启。' : '如果一直没有画面，请确认房主已经点了「共享 B 站标签页」。同步依赖房主保持页面和共享开启。'}</p>
     </div>
   `);
-  $('#copyWatchLink')?.addEventListener('click', copyWatchLink);
-  $$('#modalRoot [data-watch-minutes]').forEach((button) => {
-    button.addEventListener('click', () => {
-      openWatchModal(watchMovie, Date.now() + Number(button.dataset.watchMinutes) * 60000, false);
+  watchRoom = {
+    movie,
+    code,
+    role,
+    link,
+    id: `${role}-${Math.random().toString(36).slice(2, 10)}`,
+    client: null,
+    peers: new Map(),
+    guests: new Set(),
+    pendingIce: new Map(),
+    stream: null,
+    joinTimer: 0,
+    closed: false
+  };
+  $('#copyRoomLink')?.addEventListener('click', copyWatchRoomLink);
+  if (role === 'host') {
+    $('#shareScreen')?.addEventListener('click', startHostScreenShare);
+    $('#stopShare')?.addEventListener('click', stopHostScreenShare);
+  } else {
+    $('#fullscreenWatch')?.addEventListener('click', () => {
+      const video = $('#screenRoomVideo');
+      if (video?.requestFullscreen) video.requestFullscreen().catch(() => {});
+    });
+  }
+  connectWatchRoom();
+}
+
+function connectWatchRoom() {
+  if (!watchRoom || typeof mqtt === 'undefined') {
+    setScreenRoomStatus('放映室连接失败：信令服务没有加载');
+    return;
+  }
+  const client = mqtt.connect(WATCH_BROKER_URL, {
+    clientId: `mb-screen-${Math.random().toString(36).slice(2, 10)}`,
+    clean: true,
+    reconnectPeriod: 0,
+    connectTimeout: 10000
+  });
+  watchRoom.client = client;
+  const topic = `merry-bright/2026/screen/${watchRoom.code}`;
+  client.on('connect', () => {
+    client.subscribe(topic, { qos: 1 }, (error) => {
+      if (error) {
+        setScreenRoomStatus('放映室频道订阅失败，请重试');
+        return;
+      }
+      if (watchRoom?.role === 'guest') {
+        sendWatchSignal({ type: 'join' });
+        watchRoom.joinTimer = window.setInterval(() => {
+          if (watchRoom && !watchRoom.stream) sendWatchSignal({ type: 'join' });
+        }, 3500);
+        if (!watchRoom?.stream) setScreenRoomStatus('已进入房间，等待房主共享屏幕…');
+      } else if (!watchRoom?.stream) {
+        setScreenRoomStatus('房间已创建，等待朋友加入');
+      }
     });
   });
-  startWatchTimer();
-  if (fromLink) {
-    history.replaceState(null, '', `${location.pathname}${location.hash}`);
+  client.on('message', (_topic, payload) => {
+    let message = null;
+    try { message = JSON.parse(payload.toString()); } catch (error) { return; }
+    if (!message || message.from === watchRoom?.id) return;
+    handleWatchSignal(message);
+  });
+  client.on('error', () => {
+    setScreenRoomStatus('放映室连接失败，检查网络后重试');
+  });
+}
+
+function sendWatchSignal(payload) {
+  if (!watchRoom?.client?.connected) return;
+  watchRoom.client.publish(
+    `merry-bright/2026/screen/${watchRoom.code}`,
+    JSON.stringify(Object.assign({ from: watchRoom.id, at: Date.now() }, payload)),
+    { qos: 1 }
+  );
+}
+
+function handleWatchSignal(message) {
+  if (!watchRoom) return;
+  const type = message.type;
+  if (type === 'join' && watchRoom.role === 'host') {
+    watchRoom.guests.add(message.from);
+    setScreenRoomStatus(`有 ${watchRoom.guests.size} 位朋友在房间里${watchRoom.audioMissing ? ' · 没有捕获到音频，请重新共享并勾选音频' : ''}`);
+    if (watchRoom.stream) createHostPeer(message.from);
+    return;
   }
+  if (type === 'leave' && watchRoom.role === 'host') {
+    watchRoom.guests.delete(message.from);
+    closeWatchPeer(message.from);
+    setScreenRoomStatus(`有 ${watchRoom.guests.size} 位朋友在房间里${watchRoom.audioMissing ? ' · 没有捕获到音频，请重新共享并勾选音频' : ''}`);
+    return;
+  }
+  if (type === 'host-leave' && watchRoom.role === 'guest') {
+    setScreenRoomStatus('房主已经离开放映室');
+    closeWatchPeer('host');
+    const video = $('#screenRoomVideo');
+    if (video) video.srcObject = null;
+    $('#screenRoomPlaceholder')?.removeAttribute('hidden');
+    return;
+  }
+  if (type === 'share-stop' && watchRoom.role === 'guest') {
+    setScreenRoomStatus('房主暂停了共享，等待重新共享');
+    closeWatchPeer('host');
+    const video = $('#screenRoomVideo');
+    if (video) video.srcObject = null;
+    $('#screenRoomPlaceholder')?.removeAttribute('hidden');
+    return;
+  }
+  if (type === 'offer' && watchRoom.role === 'guest' && message.to === watchRoom.id) {
+    createGuestPeer(message);
+    return;
+  }
+  if (type === 'answer' && watchRoom.role === 'host' && message.to === watchRoom.id) {
+    const peer = watchRoom.peers.get(message.from);
+    if (!peer) return;
+    peer.pc.setRemoteDescription(message.sdp).then(() => {
+      flushWatchIce(peer);
+    }).catch(() => {
+      setScreenRoomStatus('连接握手失败，请重新加入');
+    });
+    return;
+  }
+  if (type === 'ice' && message.to === watchRoom.id) {
+    const key = watchRoom.role === 'host' ? message.from : 'host';
+    const peer = watchRoom.peers.get(key);
+    if (!peer) return;
+    if (peer.pc.remoteDescription) {
+      peer.pc.addIceCandidate(message.candidate).catch(() => {});
+    } else {
+      const queue = watchRoom.pendingIce.get(key) || [];
+      queue.push(message.candidate);
+      watchRoom.pendingIce.set(key, queue);
+    }
+  }
+}
+
+function flushWatchIce(peer) {
+  const key = peer.key;
+  const queue = watchRoom?.pendingIce.get(key) || [];
+  queue.forEach((candidate) => peer.pc.addIceCandidate(candidate).catch(() => {}));
+  watchRoom?.pendingIce.delete(key);
+}
+
+function closeWatchPeer(key) {
+  const peer = watchRoom?.peers.get(key);
+  if (!peer) return;
+  peer.pc.close();
+  watchRoom.peers.delete(key);
+  watchRoom.pendingIce.delete(key);
+}
+
+async function createHostPeer(guestId) {
+  if (!watchRoom?.stream || watchRoom.peers.has(guestId)) return;
+  const pc = new RTCPeerConnection({ iceServers: WATCH_ICE_SERVERS });
+  const peer = { key: guestId, pc };
+  watchRoom.peers.set(guestId, peer);
+  watchRoom.stream.getTracks().forEach((track) => pc.addTrack(track, watchRoom.stream));
+  pc.onicecandidate = (event) => {
+    if (event.candidate && watchRoom) {
+      sendWatchSignal({ type: 'ice', to: guestId, candidate: event.candidate });
+    }
+  };
+  pc.onconnectionstatechange = () => {
+    if (!watchRoom) return;
+    if (pc.connectionState === 'failed') {
+      setScreenRoomStatus('有一位朋友的连接失败，可能是网络限制');
+      closeWatchPeer(guestId);
+    }
+  };
+  try {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    sendWatchSignal({ type: 'offer', to: guestId, sdp: pc.localDescription });
+  } catch (error) {
+    closeWatchPeer(guestId);
+  }
+}
+
+async function createGuestPeer(message) {
+  closeWatchPeer('host');
+  const pc = new RTCPeerConnection({ iceServers: WATCH_ICE_SERVERS });
+  const peer = { key: 'host', pc };
+  watchRoom.peers.set('host', peer);
+  const video = $('#screenRoomVideo');
+  pc.ontrack = (event) => {
+    if (!watchRoom) return;
+    const stream = event.streams[0];
+    if (video && stream) {
+      watchRoom.stream = stream;
+      video.srcObject = stream;
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+        setScreenRoomStatus('已同步房主画面，点一下视频开启声音');
+      });
+      $('#screenRoomPlaceholder')?.setAttribute('hidden', '');
+      setScreenRoomStatus('已同步房主画面，一起看吧');
+      if (watchRoom.joinTimer) {
+        window.clearInterval(watchRoom.joinTimer);
+        watchRoom.joinTimer = 0;
+      }
+    }
+  };
+  pc.onicecandidate = (event) => {
+    if (event.candidate && watchRoom) {
+      sendWatchSignal({ type: 'ice', to: message.from, candidate: event.candidate });
+    }
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed') setScreenRoomStatus('连接失败，可能是网络限制');
+  };
+  try {
+    await pc.setRemoteDescription(message.sdp);
+    flushWatchIce(peer);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    sendWatchSignal({ type: 'answer', to: message.from, sdp: pc.localDescription });
+  } catch (error) {
+    setScreenRoomStatus('加入放映室失败，请重试');
+  }
+}
+
+async function startHostScreenShare() {
+  if (!watchRoom || !watchRoom.guests) return;
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    setScreenRoomStatus('当前浏览器不支持共享屏幕，建议用电脑 Chrome / Edge');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 30 },
+      audio: true
+    });
+    if (!watchRoom) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    watchRoom.stream = stream;
+    watchRoom.audioMissing = stream.getAudioTracks().length === 0;
+    const video = $('#screenRoomVideo');
+    if (video) {
+      video.srcObject = stream;
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+    $('#screenRoomPlaceholder')?.setAttribute('hidden', '');
+    $('#shareScreen')?.setAttribute('hidden', '');
+    $('#stopShare')?.removeAttribute('hidden');
+    stream.getVideoTracks()[0]?.addEventListener('ended', stopHostScreenShare);
+    setScreenRoomStatus(watchRoom.audioMissing
+      ? '共享中，但没有捕获到声音；重新共享时请勾选「分享标签页音频」'
+      : '共享中，朋友会同步看到画面和声音');
+    watchRoom.guests.forEach((guestId) => createHostPeer(guestId));
+  } catch (error) {
+    setScreenRoomStatus('没有开始共享。请选择 B 站标签页，并允许共享');
+  }
+}
+
+function stopHostScreenShare() {
+  if (!watchRoom) return;
+  sendWatchSignal({ type: 'share-stop' });
+  watchRoom.stream?.getTracks().forEach((track) => track.stop());
+  watchRoom.stream = null;
+  watchRoom.audioMissing = false;
+  watchRoom.peers.forEach((peer) => peer.pc.close());
+  watchRoom.peers.clear();
+  const video = $('#screenRoomVideo');
+  if (video) video.srcObject = null;
+  $('#screenRoomPlaceholder')?.removeAttribute('hidden');
+  $('#shareScreen')?.removeAttribute('hidden');
+  $('#stopShare')?.setAttribute('hidden', '');
+  setScreenRoomStatus('共享已停止，可以重新共享');
+}
+
+function closeWatchRoom() {
+  const room = watchRoom;
+  if (!room) return;
+  watchRoom = null;
+  room.closed = true;
+  if (room.joinTimer) window.clearInterval(room.joinTimer);
+  try {
+    if (room.client?.connected) {
+      room.client.publish(
+        `merry-bright/2026/screen/${room.code}`,
+        JSON.stringify({ type: room.role === 'host' ? 'host-leave' : 'leave', from: room.id, at: Date.now() }),
+        { qos: 1 }
+      );
+    }
+  } catch (error) {
+    // ignore
+  }
+  room.peers.forEach((peer) => peer.pc.close());
+  room.peers.clear();
+  room.stream?.getTracks().forEach((track) => track.stop());
+  if (room.client) room.client.end(true);
+  const video = $('#screenRoomVideo');
+  if (video) video.srcObject = null;
 }
 
 function openIncomingWatchRoom() {
   const params = new URLSearchParams(location.search);
-  const movieId = params.get('watch');
-  if (!movieId) return;
-  const movie = MOVIES.find((item) => item.id === movieId);
-  if (!movie) return;
-  const start = Number(params.get('start'));
-  const startAt = Number.isFinite(start) && start > 0 ? start : Date.now() + 5 * 60000;
-  window.setTimeout(() => openWatchModal(movie, startAt, true), 500);
+  const code = params.get('watchroom');
+  if (!code) return;
+  const movie = MOVIES.find((item) => item.id === params.get('movie')) || MOVIES[0];
+  window.setTimeout(() => openWatchRoom(movie, code.toUpperCase(), 'guest'), 500);
 }
 
 /* ------------------------------------------------------------
@@ -3475,7 +3744,7 @@ function bindEvents() {
     if (event.target.closest('#watchTogether')) {
       const result = $('#movieResult');
       const movie = MOVIES.find((item) => item.id === result?.dataset.movieId);
-      if (movie) openWatchModal(movie, Date.now() + 5 * 60000, false);
+      if (movie) openWatchCreate(movie);
       return;
     }
     if (event.target.closest('#copyMovie')) {
@@ -3578,3 +3847,4 @@ if (document.readyState === 'loading') {
 } else {
   boot();
 }
+
