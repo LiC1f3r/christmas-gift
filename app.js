@@ -95,7 +95,7 @@ const QUIZ_QUESTIONS = [
 const ADVENT_DAYS = [
   { day: 1, flag: '🇩🇪', country: '德国', title: '粉笔画的降临节', text: '19 世纪的德国路德宗家庭会在门上画粉笔线，每天擦掉一格，数到圣诞。后来才出现印在纸上的小门和巧克力日历。', tryIt: '在便签上画 24 个格子，每天划掉一格。' },
   { day: 2, flag: '🇬🇧', country: '英国', title: '圣诞拉炮', text: '伦敦的 Tom Smith 在 1840 年代把糖果包装变成会“砰”一声的纸拉炮。现在里面通常有一顶纸皇冠、一张冷笑话和一个小礼物。', tryIt: '和家人各拉一端，谁拿到纸皇冠谁负责讲笑话。' },
-  { day: 3, flag: '🌍', country: '欧美办公室', title: '秘密圣诞老人', text: '每个人抽一个名字，悄悄给那个人准备一份小礼物，不署名。它让礼物交换变得公平，也保留一点“谁送的”悬念。', tryIt: '用本页的抽签器，给群里每个人抽一个名字。' },
+  { day: 3, flag: '🌍', country: '欧美家庭', title: '圣诞电影马拉松', text: '很多家庭会在圣诞夜重看同一部老电影：有人看《生活多美好》，有人看《小鬼当家》。电影成了另一种“每年都要做”的仪式。', tryIt: '用本页的电影抽签，挑一部今晚看。' },
   { day: 4, flag: '🇲🇽', country: '墨西哥', title: '拉斯波萨达斯', text: '12 月 16 日到 24 日，人们重演玛利亚和约瑟夫寻找住处的故事，举着蜡烛唱歌、挨家敲门，最后以派对和皮纳塔结束。', tryIt: '和朋友分两队，一队敲门唱歌，一队假装旅店老板。' },
   { day: 5, flag: '🇸🇪', country: '瑞典', title: '圣露西亚节', text: '12 月 13 日，穿白裙、戴蜡烛皇冠的露西亚队伍唱歌送藏红花面包，把光带进一年中最黑的季节。', tryIt: '在窗边点一支蜡烛，放一首安静的圣诞歌。' },
   { day: 6, flag: '🇵🇭', country: '菲律宾', title: 'Simbang Gabi 与星星灯', text: '菲律宾的圣诞季很长。十二月清晨有连续九天的弥撒，家家户户挂着星星形状的 parol 灯笼，象征希望与伯利恒之星。', tryIt: '用纸和竹签做一颗五角星灯，挂在窗边。' },
@@ -122,7 +122,7 @@ const ADVENT_DAYS = [
 const ADVENT_COUNTRY_CODES = {
   '德国': 'DE',
   '英国': 'UK',
-  '欧美办公室': 'WW',
+  '欧美家庭': 'WW',
   '墨西哥': 'MX',
   '瑞典': 'SE',
   '菲律宾': 'PH',
@@ -165,6 +165,24 @@ const CRACKER_CROWNS = [
   { name: '松绿纸皇冠', color: '#2f8a65' },
   { name: '雪蓝纸皇冠', color: '#5689c6' }
 ];
+
+const MOVIES = [
+  { id: 'wonderful', zh: '生活多美好', en: "It's a Wonderful Life", year: 1946, tags: ['经典', '家庭'], icon: '✨', hue: 40, note: '每次觉得圣诞夜不够好的时候，就看这部。' },
+  { id: 'carol', zh: '圣诞颂歌', en: 'A Christmas Carol', year: 1951, tags: ['经典', '家庭'], icon: '🕯️', hue: 18, note: '最经典的守财奴，在一夜之间变温柔。' },
+  { id: 'miracle', zh: '34 街的奇迹', en: 'Miracle on 34th Street', year: 1947, tags: ['经典', '家庭'], icon: '🏙️', hue: 205, note: '如果你还愿意相信圣诞老人，这部会站在你这边。' },
+  { id: 'white', zh: '白色圣诞', en: 'White Christmas', year: 1954, tags: ['经典', '浪漫'], icon: '❄️', hue: 200, note: '雪、歌舞，和一首同名歌。' },
+  { id: 'home', zh: '小鬼当家', en: 'Home Alone', year: 1990, tags: ['家庭', '喜剧'], icon: '🏠', hue: 8, note: '一个人在家，也能把圣诞夜过成动作片。' },
+  { id: 'elf', zh: '圣诞精灵', en: 'Elf', year: 2003, tags: ['家庭', '喜剧'], icon: '🧝', hue: 42, note: '把成年人的圣诞夜重新调成糖霜模式。' },
+  { id: 'polar', zh: '极地特快', en: 'The Polar Express', year: 2004, tags: ['动画', '家庭'], icon: '🚂', hue: 218, note: '适合还愿意听见雪橇铃的人。' },
+  { id: 'nightmare', zh: '圣诞夜惊魂', en: 'The Nightmare Before Christmas', year: 1993, tags: ['动画', '经典'], icon: '🎃', hue: 275, note: '给不想看纯糖水圣诞的人。' },
+  { id: 'klaus', zh: '克劳斯：圣诞节的秘密', en: 'Klaus', year: 2019, tags: ['动画', '家庭'], icon: '✉️', hue: 158, note: '一部关于写信和善意的现代圣诞动画。' },
+  { id: 'love', zh: '真爱至上', en: 'Love Actually', year: 2003, tags: ['浪漫', '喜剧'], icon: '❤️', hue: 345, note: '群像、伦敦，和一点点混乱的爱。' },
+  { id: 'santa', zh: '圣诞老人', en: 'The Santa Clause', year: 1994, tags: ['家庭', '喜剧'], icon: '🎅', hue: 355, note: '不小心签了圣诞老人的合同，只能上班了。' },
+  { id: 'last', zh: '去年圣诞', en: 'Last Christmas', year: 2019, tags: ['浪漫', '喜剧'], icon: '🌟', hue: 25, note: '伦敦圣诞、乔治·迈克尔，和一个转折。' }
+];
+
+let movieFilter = 'all';
+let lastMovieId = null;
 
 const DEMO_HOST = {
   name: '小鹿',
@@ -330,7 +348,6 @@ function defaultState() {
     guestResults: [],
     adventOpened: [],
     crackerCount: 0,
-    secretSanta: null,
     sound: true,
     liteMotion: false
   };
@@ -479,28 +496,6 @@ function loadState() {
     ? [...new Set(raw.adventOpened.map(Number).filter((day) => Number.isInteger(day) && day >= 1 && day <= 24))]
     : [];
 
-  let secretSanta = null;
-  if (raw.secretSanta && Array.isArray(raw.secretSanta.participants) && Array.isArray(raw.secretSanta.assignment)) {
-    const participants = raw.secretSanta.participants
-      .filter((person) => person && String(person.name || '').trim())
-      .slice(0, 30)
-      .map((person) => ({
-        name: String(person.name).trim().slice(0, 20),
-        wish: String(person.wish || '').slice(0, 40)
-      }));
-    const assignment = raw.secretSanta.assignment
-      .filter((pair) => pair && pair.from && pair.to)
-      .slice(0, 30)
-      .map((pair) => ({
-        from: String(pair.from).slice(0, 20),
-        to: String(pair.to).slice(0, 20),
-        wish: String(pair.wish || '').slice(0, 40)
-      }));
-    secretSanta = participants.length >= 2 && assignment.length === participants.length
-      ? { participants, assignment, budget: String(raw.secretSanta.budget || '').slice(0, 20), drawnAt: Number(raw.secretSanta.drawnAt) || Date.now() }
-      : null;
-  }
-
   return {
     profile,
     tree: normalizeTree(raw.tree, profile),
@@ -510,7 +505,6 @@ function loadState() {
     guestResults,
     adventOpened,
     crackerCount: Math.max(0, Number(raw.crackerCount) || 0),
-    secretSanta,
     sound: raw.sound !== false,
     liteMotion: Boolean(raw.liteMotion)
   };
@@ -2314,7 +2308,7 @@ let crackerBusy = false;
 
 function renderActivities() {
   renderAdventCalendar();
-  renderSecretSanta();
+  renderMovieNight();
   ensureAdventClock();
 }
 
@@ -2463,148 +2457,54 @@ function pullCracker() {
   else window.setTimeout(finish, 820);
 }
 
-function parseSecretSantaLines(value) {
-  const people = [];
-  const seen = new Set();
-  String(value || '').split(/\r?\n/).forEach((line) => {
-    const raw = line.trim();
-    if (!raw) return;
-    const parts = raw.split(/\s*[|｜]\s*/);
-    const name = (parts[0] || '').trim().slice(0, 20);
-    const wish = (parts[1] || '').trim().slice(0, 40);
-    if (!name) return;
-    const key = name.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    people.push({ name, wish });
+function renderMovieNight() {
+  const filters = $('#movieFilters');
+  if (!filters) return;
+  filters.querySelectorAll('[data-movie-filter]').forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.movieFilter === movieFilter);
   });
-  return people;
 }
 
-function shuffleList(list) {
-  const copy = list.slice();
-  for (let index = copy.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(Math.random() * (index + 1));
-    [copy[index], copy[swap]] = [copy[swap], copy[index]];
-  }
-  return copy;
-}
-
-function drawSecretSanta(people) {
-  if (people.length < 2) return null;
-  for (let attempt = 0; attempt < 1200; attempt += 1) {
-    const targets = shuffleList(people.map((person) => person.name));
-    if (targets.every((target, index) => target !== people[index].name)) {
-      return people.map((person, index) => {
-        const target = people.find((candidate) => candidate.name === targets[index]);
-        return { from: person.name, to: targets[index], wish: target?.wish || '' };
-      });
-    }
-  }
-  return null;
-}
-
-function renderSecretSanta() {
-  const form = $('#secretSantaForm');
-  const result = $('#ssResult');
-  if (!form || !result) return;
-  const draw = state.secretSanta;
-  if (!draw) {
-    form.hidden = false;
-    result.hidden = true;
-    result.innerHTML = '';
+function drawMovie() {
+  const result = $('#movieResult');
+  if (!result) return;
+  const pool = MOVIES.filter((movie) => movieFilter === 'all' || movie.tags.includes(movieFilter));
+  if (!pool.length) {
+    showToast('这个分类里暂时没有电影，换一个心情吧', '🎬');
     return;
   }
-  form.hidden = true;
+  const choices = pool.length > 1 ? pool.filter((movie) => movie.id !== lastMovieId) : pool;
+  const movie = choices[Math.floor(Math.random() * choices.length)];
+  lastMovieId = movie.id;
+  result.dataset.movieId = movie.id;
   result.hidden = false;
   result.innerHTML = `
-    <div class="ss-result-head">
-      <div><span class="kicker">DRAW COMPLETE</span><h3>抽名字完成。</h3><p>${esc(draw.budget || '预算由你们自己定')} · 名字只保存在这台设备</p></div>
-      <button class="btn btn-ghost btn-small" type="button" id="ssRedraw">${icon('refresh')}<span>重新抽名字</span></button>
-    </div>
-    <div class="ss-grid">
-      ${draw.assignment.map((pair) => `
-        <div class="ss-slip" data-ss-from="${esc(pair.from)}">
-          <button class="ss-slip-cover" type="button" aria-label="拆开 ${esc(pair.from)} 的签">
-            <span class="ss-slip-seal">✉</span>
-            <strong>${esc(pair.from)}</strong>
-            <small>点开查看你要送给谁</small>
-          </button>
-          <div class="ss-slip-open">
-            <span class="ss-slip-label">你要送给</span>
-            <strong>${esc(pair.to)}</strong>
-            ${pair.wish ? `<p>TA 想要：${esc(pair.wish)}</p>` : '<p>给 TA 挑一份你觉得合适的小礼物。</p>'}
-            <small>${esc(draw.budget || '预算自定')}</small>
-            <button class="mini-copy" type="button" data-copy-ss="${esc(pair.from)}">${icon('copy')}复制这条签</button>
-          </div>
+    <div class="movie-ticket" style="--movie-hue:${movie.hue}">
+      <div class="movie-poster"><span>${movie.icon}</span><i>${movie.year}</i></div>
+      <div class="movie-copy">
+        <span class="kicker">TONIGHT'S PICK</span>
+        <h3>${esc(movie.zh)}</h3>
+        <p class="movie-en">${esc(movie.en)} · ${movie.year}</p>
+        <div class="movie-tags">${movie.tags.map((tag) => `<span>${esc(tag)}</span>`).join('')}</div>
+        <p class="movie-note">${esc(movie.note)}</p>
+        <div class="movie-actions">
+          <button class="btn btn-ghost btn-small" type="button" id="drawMovieAgain">${icon('refresh')}再抽一部</button>
+          <button class="mini-copy" type="button" id="copyMovie">${icon('copy')}复制片名</button>
         </div>
-      `).join('')}
+      </div>
     </div>
-    <p class="ss-note">想换一组？重新抽名字会覆盖这组结果。礼物不需要很贵，匿名和认真更重要。</p>
   `;
-}
-
-function handleSecretSantaSubmit(event) {
-  event.preventDefault();
-  const people = parseSecretSantaLines($('#ssNames').value);
-  if (people.length < 2) {
-    showToast('至少写两个参与者的名字，才能开始抽签', '🎁');
-    $('#ssNames').focus();
-    return;
-  }
-  if (people.length > 30) {
-    showToast('一张签最多 30 个人，分两轮玩吧', '❄️');
-    return;
-  }
-  const assignment = drawSecretSanta(people);
-  if (!assignment) {
-    showToast('这次没抽成，再试一次吧', '🎲');
-    return;
-  }
-  state.secretSanta = {
-    participants: people,
-    assignment,
-    budget: $('#ssBudget').value.trim().slice(0, 20),
-    drawnAt: Date.now()
-  };
-  saveState();
-  renderSecretSanta();
   playJingle();
-  burstConfetti(42, { x: window.innerWidth * 0.5, y: window.innerHeight * 0.42 });
-  showToast(`${people.length} 个人都抽到名字啦，点开自己的那张签`, '🎁');
+  burstConfetti(26, { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 });
 }
 
-function importSecretSantaFromTree() {
-  const names = publicTreeUsers().map((user) => user.name);
-  if (!names.length) {
-    showToast('公共圣诞树上还没有人，先请大家上树吧', '🌲');
-    return;
-  }
-  $('#ssNames').value = names.map((name) => `${name} | `).join('\n');
-  playPop();
-  showToast('已经把树上的朋友放进名单，补上心愿就可以抽签', '🐾');
-}
-
-function copySecretSantaResult(from) {
-  const draw = state.secretSanta;
-  const pair = draw?.assignment.find((item) => item.from === from);
-  if (!pair) return;
-  const text = `${from}，你要送给 ${pair.to} 一份小礼物${draw.budget ? `（预算：${draw.budget}）` : ''}。${pair.wish ? `TA 想要：${pair.wish}。` : ''}别让对方猜到是你。🎄`;
-  copyText(text).then((success) => {
-    showToast(success ? '这条签已经复制，发给对应的人吧' : '复制失败了，请允许剪贴板权限', success ? '🔗' : '❄️');
+function copyMovieTitle() {
+  const result = $('#movieResult');
+  const movie = MOVIES.find((item) => item.id === result?.dataset.movieId);
+  if (!movie) return;
+  copyText(`${movie.zh}（${movie.en}, ${movie.year}）`).then((success) => {
+    showToast(success ? '片名已经复制，今晚就看这部' : '复制失败了，请允许剪贴板权限', success ? '🎬' : '❄️');
   });
-}
-
-function resetSecretSanta() {
-  const previous = state.secretSanta;
-  state.secretSanta = null;
-  saveState();
-  if (previous) {
-    $('#ssNames').value = previous.participants.map((person) => `${person.name}${person.wish ? ` | ${person.wish}` : ''}`).join('\n');
-    $('#ssBudget').value = previous.budget || '';
-  }
-  renderSecretSanta();
-  showToast('名字已经收起来，可以换一组人重新抽', '🎲');
 }
 
 /* ------------------------------------------------------------
@@ -3420,26 +3320,27 @@ function bindEvents() {
     if (door) openAdventDoor(door.dataset.adventDay);
   });
   $('#pullCracker').addEventListener('click', pullCracker);
-  $('#secretSantaForm').addEventListener('submit', handleSecretSantaSubmit);
-  $('#ssImport').addEventListener('click', importSecretSantaFromTree);
-  $('#ssResult').addEventListener('click', (event) => {
-    const redraw = event.target.closest('#ssRedraw');
-    if (redraw) {
-      resetSecretSanta();
+  $('#movieFilters').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-movie-filter]');
+    if (!button) return;
+    movieFilter = button.dataset.movieFilter;
+    lastMovieId = null;
+    renderMovieNight();
+    const result = $('#movieResult');
+    if (result) {
+      result.hidden = true;
+      result.innerHTML = '';
+      result.dataset.movieId = '';
+    }
+  });
+  $('#drawMovie').addEventListener('click', drawMovie);
+  $('#movieResult').addEventListener('click', (event) => {
+    if (event.target.closest('#drawMovieAgain')) {
+      drawMovie();
       return;
     }
-    const copyButton = event.target.closest('[data-copy-ss]');
-    if (copyButton) {
-      copySecretSantaResult(copyButton.dataset.copySs);
-      return;
-    }
-    const cover = event.target.closest('.ss-slip-cover');
-    if (cover) {
-      const slip = cover.closest('.ss-slip');
-      if (slip) {
-        slip.classList.add('is-open');
-        playPop();
-      }
+    if (event.target.closest('#copyMovie')) {
+      copyMovieTitle();
     }
   });
 
