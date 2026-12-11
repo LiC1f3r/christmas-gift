@@ -177,28 +177,28 @@ const MOVIES = [
   { id: 'nightmare', zh: '圣诞夜惊魂', en: 'The Nightmare Before Christmas', year: 1993, tags: ['动画', '经典'], icon: '🎃', hue: 275, note: '给不想看纯糖水圣诞的人。' },
   { id: 'klaus', zh: '克劳斯：圣诞节的秘密', en: 'Klaus', year: 2019, tags: ['动画', '家庭'], icon: '✉️', hue: 158, note: '一部关于写信和善意的现代圣诞动画。' },
   { id: 'love', zh: '真爱至上', en: 'Love Actually', year: 2003, tags: ['浪漫', '喜剧'], icon: '❤️', hue: 345, note: '群像、伦敦，和一点点混乱的爱。' },
-  { id: 'santa', zh: '圣诞老人', en: 'The Santa Clause', year: 1994, tags: ['家庭', '喜剧'], icon: '🎅', hue: 355, note: '不小心签了圣诞老人的合同，只能上班了。' },
-  { id: 'last', zh: '去年圣诞', en: 'Last Christmas', year: 2019, tags: ['浪漫', '喜剧'], icon: '🌟', hue: 25, note: '伦敦圣诞、乔治·迈克尔，和一个转折。' }
+  { id: 'jingl', zh: '圣诞老豆', en: 'Jingle All the Way', year: 1996, tags: ['家庭', '喜剧'], icon: '🎁', hue: 355, note: '为了买一只玩具，把整座城市翻过来。' },
+  { id: 'falling', zh: '圣诞倾情', en: 'Falling for Christmas', year: 2022, tags: ['浪漫', '喜剧'], icon: '🌟', hue: 25, note: '滑雪场、失忆，和一点圣诞魔法。' }
 ];
 
 const MOVIE_BILI = {
-  wonderful: { url: 'https://www.bilibili.com/bangumi/play/ep304716', label: 'B站正片' },
-  carol: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('圣诞颂歌 1951 电影'), label: 'B站搜索' },
-  miracle: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('34街的奇迹 1947 电影'), label: 'B站搜索' },
-  white: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('白色圣诞 1954 电影'), label: 'B站搜索' },
+  wonderful: { url: 'https://www.bilibili.com/video/BV1hpysYgEB2/', label: 'B站正片' },
+  carol: { url: 'https://www.bilibili.com/video/BV1nV7szaEFv/', label: 'B站正片' },
+  miracle: { url: 'https://www.bilibili.com/video/BV1sc411t7uM/?p=21', label: 'B站正片' },
+  white: { url: 'https://www.bilibili.com/video/BV1pp421R788/', label: 'B站正片' },
   home: { url: 'https://www.bilibili.com/bangumi/play/ep804826', label: 'B站正片' },
-  elf: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('圣诞精灵 2003 电影'), label: 'B站搜索' },
-  polar: { url: 'https://www.bilibili.com/bangumi/media/md28338363', label: 'B站页面' },
+  elf: { url: 'https://www.bilibili.com/video/BV1xjqVBzES8/', label: 'B站正片' },
+  polar: { url: 'https://www.bilibili.com/bangumi/play/ss42042', label: 'B站正片' },
   nightmare: { url: 'https://www.bilibili.com/bangumi/play/ss46292', label: 'B站正片' },
-  klaus: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('克劳斯 圣诞节的秘密 电影'), label: 'B站搜索' },
+  klaus: { url: 'https://www.bilibili.com/video/BV1ULVkzJEoB/', label: 'B站正片' },
   love: { url: 'https://www.bilibili.com/bangumi/play/ss26233', label: 'B站正片' },
-  santa: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('圣诞老人 1994 电影'), label: 'B站搜索' },
-  last: { url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('去年圣诞 2019 电影'), label: 'B站搜索' }
+  jingl: { url: 'https://www.bilibili.com/video/BV1XbXoB5EiA/', label: 'B站正片' },
+  falling: { url: 'https://www.bilibili.com/video/BV1uYGZzFEDv/', label: 'B站正片' }
 };
 MOVIES.forEach((movie) => {
   const bili = MOVIE_BILI[movie.id];
   movie.bili = bili ? bili.url : `https://search.bilibili.com/all?keyword=${encodeURIComponent(`${movie.zh} ${movie.en}`)}`;
-  movie.biliLabel = bili ? bili.label : 'B站搜索';
+  movie.biliLabel = bili ? bili.label : 'B站正片';
 });
 
 let movieFilter = 'all';
